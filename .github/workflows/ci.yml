@@ -1,0 +1,95 @@
+
+name: HPC Infrastructure CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Terraform Validation
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: infrastructure/terraform
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize Terraform
+        run: terraform init -backend=false
+
+      - name: Validate infrastructure
+        run: terraform validate
+
+  ansible:
+    name: Ansible Validation
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ansible
+        run: pip install ansible-core
+
+      - name: Validate inventory
+        working-directory: infrastructure/ansible
+        run: ansible-inventory --graph
+
+      - name: Check playbook syntax
+        working-directory: infrastructure/ansible
+        run: ansible-playbook playbooks/site.yml --syntax-check
+
+  mpi:
+    name: MPI Workload Testing
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OpenMPI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openmpi-bin libopenmpi-dev
+
+      - name: Compile MPI workloads
+        run: |
+          mkdir -p build
+          mpicc -O3 workloads/mpi/hello_mpi.c -o build/hello_mpi
+          mpicc -O3 workloads/mpi/pi_benchmark.c -o build/pi_benchmark -lm
+
+      - name: Test MPI execution
+        run: |
+          mpirun --oversubscribe -np 2 ./build/hello_mpi
+          mpirun --oversubscribe -np 2 ./build/pi_benchmark
+
+  monitoring:
+    name: Prometheus Validation
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate alert rules
+        run: |
+          docker run --rm \
+            --entrypoint /bin/promtool \
+            -v "$PWD/monitoring/prometheus:/config:ro" \
+            prom/prometheus:v3.5.0 \
+            check rules /config/hpc-alerts.yml
