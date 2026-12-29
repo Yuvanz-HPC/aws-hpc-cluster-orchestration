@@ -78,7 +78,15 @@ jobs:
         run: |
           mpirun --oversubscribe -np 2 ./build/hello_mpi
           mpirun --oversubscribe -np 2 ./build/pi_benchmark
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
+      - name: Install test dependencies
+        run: pip install pytest
+
+      - name: Run MPI integration tests
+        run: python -m pytest tests/ -v
   monitoring:
     name: Prometheus Validation
     runs-on: ubuntu-24.04

@@ -26,3 +26,4 @@ __pycache__/
 # Build artifacts
 build/
 *.out
+.pytest_cache/
