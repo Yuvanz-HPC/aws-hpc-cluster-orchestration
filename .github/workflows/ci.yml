@@ -92,4 +92,4 @@ jobs:
             --entrypoint /bin/promtool \
             -v "$PWD/monitoring/prometheus:/config:ro" \
             prom/prometheus:v3.5.0 \
-            check rules /config/hpc-alerts.yml
+            check rules /config/rules/hpc-alerts.yml
