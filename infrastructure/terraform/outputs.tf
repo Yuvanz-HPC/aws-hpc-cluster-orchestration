@@ -32,3 +32,23 @@ output "head_instance_profile" {
   description = "EC2 IAM instance profile"
   value       = aws_iam_instance_profile.head_node.name
 }
+
+output "head_node_instance_id" {
+  description = "HPC head node EC2 instance ID"
+  value       = aws_instance.head_node.id
+}
+
+output "head_node_private_ip" {
+  description = "HPC head node private IP"
+  value       = aws_instance.head_node.private_ip
+}
+
+output "head_node_public_ip" {
+  description = "HPC head node public IP"
+  value       = aws_instance.head_node.public_ip
+}
+
+output "ubuntu_ami_id" {
+  description = "Selected Ubuntu AMI"
+  value       = data.aws_ami.ubuntu.id
+}

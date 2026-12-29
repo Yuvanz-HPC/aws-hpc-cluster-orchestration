@@ -27,3 +27,15 @@ variable "private_subnet_cidr" {
   type        = string
   default     = "10.0.2.0/24"
 }
+
+variable "instance_type" {
+  description = "EC2 instance type for the HPC head node"
+  type        = string
+  default     = "t3.small"
+}
+
+variable "root_volume_size" {
+  description = "Root EBS volume size in GiB"
+  type        = number
+  default     = 20
+}
