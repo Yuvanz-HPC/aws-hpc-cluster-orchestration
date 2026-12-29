@@ -1,0 +1,54 @@
+---
+- name: Create Slurm controller directory
+  ansible.builtin.file:
+    path: /var/spool/slurmctld
+    state: directory
+    owner: slurm
+    group: slurm
+    mode: '0755'
+
+- name: Create Slurm compute directory
+  ansible.builtin.file:
+    path: /var/spool/slurmd
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create Slurm log directory
+  ansible.builtin.file:
+    path: /var/log/slurm
+    state: directory
+    owner: slurm
+    group: slurm
+    mode: '0755'
+
+- name: Deploy Slurm configuration
+  ansible.builtin.template:
+    src: slurm.conf.j2
+    dest: /etc/slurm/slurm.conf
+    owner: root
+    group: root
+    mode: '0644'
+  register: slurm_config
+
+- name: Enable Slurm controller
+  ansible.builtin.service:
+    name: slurmctld
+    state: "{{ 'restarted' if slurm_config.changed else 'started' }}"
+    enabled: true
+
+- name: Enable Slurm compute daemon
+  ansible.builtin.service:
+    name: slurmd
+    state: "{{ 'restarted' if slurm_config.changed else 'started' }}"
+    enabled: true
+
+- name: Verify Slurm cluster status
+  ansible.builtin.command: sinfo
+  register: slurm_status
+  changed_when: false
+
+- name: Display cluster status
+  ansible.builtin.debug:
+    var: slurm_status.stdout_lines
