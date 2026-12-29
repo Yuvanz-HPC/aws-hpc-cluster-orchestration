@@ -1,0 +1,32 @@
+---
+- name: Install HPC software packages
+  ansible.builtin.apt:
+    name: "{{ hpc_packages }}"
+    state: present
+
+- name: Enable Munge authentication
+  ansible.builtin.service:
+    name: munge
+    state: started
+    enabled: true
+
+- name: Enable Node Exporter
+  ansible.builtin.service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true
+
+- name: Enable Docker service
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Verify OpenMPI installation
+  ansible.builtin.command: mpirun --version
+  register: mpi_version
+  changed_when: false
+
+- name: Display OpenMPI version
+  ansible.builtin.debug:
+    var: mpi_version.stdout_lines

@@ -1,0 +1,21 @@
+---
+cluster_name: aws-hpc-cluster
+
+common_packages:
+  - curl
+  - wget
+  - git
+  - htop
+  - unzip
+  - build-essential
+  - python3
+  - python3-pip
+  - chrony
+
+hpc_packages:
+  - slurm-wlm
+  - munge
+  - openmpi-bin
+  - libopenmpi-dev
+  - prometheus-node-exporter
+  - docker.io

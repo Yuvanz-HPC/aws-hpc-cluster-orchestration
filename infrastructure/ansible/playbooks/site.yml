@@ -1,0 +1,9 @@
+---
+- name: Configure AWS HPC head node
+  hosts: hpc_head
+  become: true
+  gather_facts: true
+
+  roles:
+    - common
+    - hpc
