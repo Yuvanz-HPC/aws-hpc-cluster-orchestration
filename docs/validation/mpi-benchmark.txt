@@ -1,0 +1,7 @@
+Job ID: 3
+Allocated tasks: 2
+Processes: 2
+Iterations: 100000000
+Estimated PI: 3.141592653590
+Absolute error: 2.291500322826e-13
+Execution time: 0.090823 seconds

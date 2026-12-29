@@ -1,0 +1,7 @@
+===== HPC JOB STARTED =====
+Job ID: 2
+Node: EVANCH
+CPU allocation: 1
+Start time: Tue Dec 29 11:38:33 UTC 2026
+End time: Tue Dec 29 11:38:43 UTC 2026
+===== HPC JOB COMPLETED =====
